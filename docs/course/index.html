@@ -258,12 +258,26 @@ let blocks=chunks(src[0].code)
 if(blocks.length<3)return ''
 return '<details><summary>Build function by function · '+(blocks.length-1)+' steps</summary><p>Work down this list in order. Start with any declarations above the first function in the full listing. For each function, write the signature, identify what can change, then implement the body. Compare before moving on.</p>'+blocks.slice(1).map(([name,body],j)=>'<details><summary>'+ (j+1)+' · '+esc(name)+'</summary><section><pre>'+paint(body)+'</pre></section></details>').join('')+'</details>'}
 function render(){
-let n=Number(location.hash.split('-')[1])-1;if(all[n])i=n
+let n=Number(location.hash.split('-')[1])-1;let intro=!all[n];if(!intro)i=n
 try{localStorage.teditStep=i}catch{}
 let [title,goal,sub,how,why,test,q,right,wrong,hint]=all[i],full=i>=9
 src=full?parts[i-9]:[{code:mini(i),key:'tedit.c'}]
 $('aside').className=''
-$('aside').innerHTML='<div style="padding:0 10px;font-size:14px"><b>Course progress</b><span style="float:right;width:auto">'+done.length+' / '+all.length+'</span><progress max="'+all.length+'" value="'+done.length+'"></progress></div>'+all.map(([t],j)=>(groups[j]?'<small>'+groups[j].toUpperCase()+'</small>':'')+'<button class="'+(i==j?'on':'')+'" onclick="go('+j+')"><span class="'+(done.includes(j)?'done':'')+'">'+(done.includes(j)?'✓':String(j+1).padStart(2,'0'))+'</span>'+t+'</button>').join('')
+$('aside').innerHTML='<div style="padding:0 10px;font-size:14px"><b>Course progress</b><span style="float:right;width:auto">'+done.length+' / '+all.length+'</span><progress max="'+all.length+'" value="'+done.length+'"></progress></div><button class="'+(intro?'on':'')+'" onclick="location.hash=\'overview\';render()">Course overview</button>'+all.map(([t],j)=>(groups[j]?'<small>'+groups[j].toUpperCase()+'</small>':'')+'<button class="'+( !intro&&i==j?'on':'')+'" onclick="go('+j+')"><span class="'+(done.includes(j)?'done':'')+'">'+(done.includes(j)?'✓':String(j+1).padStart(2,'0'))+'</span>'+t+'</button>').join('')
+if(intro){
+let resume=(i>0||done.length)&&done.length<all.length
+$('main').innerHTML=`<div class=hero><div><div class=tag>COURSE OVERVIEW · 38 LESSONS</div><h1>Learn C by building TEDIT</h1><p>Build a text editor that runs in your terminal. Start with a single message on screen and work up to TEDIT 7, a programmer’s editor with menus, syntax highlighting and a file browser.</p>
+<button class=primary onclick="go(${resume?i:0})">${resume?'Resume lesson '+(i+1):'Start lesson 1'}</button>
+<button onclick="document.querySelector('dialog').showModal()">Set up your terminal</button></div>${art}</div>
+<h2>What is curses?</h2><p>It’s the C library TEDIT uses to draw text, move the cursor and read keystrokes. When you press an arrow key, curses tells your program which key you pressed. You’ll write the C code that decides where the cursor goes next.</p>
+<h2>What you’ll build</h2>
+<div class=try><b>Lessons 1–9 · Your first editor</b><p>Start with a blank C file. Add one feature at a time until you can type, edit, save and reopen a draft. You’ll learn how arrays, pointers and memory allocation work by using them to store and change text.</p><a href="#lesson-1">Begin with Hello, terminal</a></div>
+<div class=try><b>Lessons 10–38 · The full TEDIT 7 editor</b><p>Switch to the original TEDIT source and rebuild it section by section. A small Python helper supplies the parts you haven’t written yet, so you can compile and test your work as you add undo, split views, search, project tools and more.</p><a href="#lesson-10">Explore the full project lab</a></div>
+<h2>Before you start</h2><p>This course is for people learning or returning to C. Basic terminal skills help. You’ll need a C compiler and curses development files. Open <b>Setup</b> for instructions for Ubuntu, Debian, Windows with Ubuntu under WSL, or macOS. The full project lab also uses Python 3 and make.</p>
+<h2>How to follow a lesson</h2><p>Read the example here, then type or download the code and run it in your own terminal. Try the suggested change, check your answer and choose <b>Complete &amp; continue</b>. Your progress stays in this browser on this device.</p>
+<button class=primary onclick="go(0)">Start from lesson 1</button>`
+window.scrollTo(0,0);$('aside').scrollTop=0;return
+}
 $('main').innerHTML=`<div class=hero><div><div class=tag>LESSON ${String(i+1).padStart(2,'0')} / ${all.length} &nbsp; · &nbsp; C + CURSES</div><h1>${title}</h1><p>${goal}</p></div>${art}</div>
 ${full?`<details ${i==9?'open':''}><summary>Full project setup · download the lab</summary><p>In Ubuntu, install Python if needed with <code>sudo apt install python3</code>. Start a new directory in Ubuntu. Save the Python 3 assembler here as build.py. It contains the <a href="https://github.com/chriswilson2020/tedit/tree/7062a66f51ee25ea3ce476caf9f81c56187c7d83">original TEDIT 7 source</a>. Keep your first nine exercises separately.</p><button class=primary onclick="dl('build.py',lab())">Download build.py</button><section><pre>python3 build.py
 mkdir -p practice-home
